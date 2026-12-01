@@ -4,7 +4,7 @@ object Dependencies {
   val akkaV = "2.6.19"
   val akkaHttpV = "10.2.9"
   val jacksonV = "2.22.1"
-  val jacksonAnnotationsV = "2.22"
+  val jacksonAnnotationsV = "2.23"
   val scalaLoggingV = "3.9.6"
   val scalaTestV = "3.2.19"
   val scalaCheckV = "1.19.0"
