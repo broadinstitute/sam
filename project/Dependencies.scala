@@ -257,8 +257,8 @@ object Dependencies {
     "org.apache.commons" % "commons-lang3" % "3.22.0",
     "com.google.guava" % "guava" % "33.8.0-jre", // Force JRE version, not Android version from grpc-core
     // Jackson 2 and Jackson 3 co-exist. Set versions for both:
-    "tools.jackson.core" % "jackson-core" % "3.2.1",
-    "tools.jackson.core" % "jackson-databind" % "3.2.1",
+    "tools.jackson.core" % "jackson-core" % "3.2.4",
+    "tools.jackson.core" % "jackson-databind" % "3.2.4",
     jacksonCore,
     jacksonAnnotations,
     jacksonDatabind,
