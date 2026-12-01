@@ -90,7 +90,7 @@ AND r.name = '{resource-type}';
 ```
 
 **Bootstrap: create the admin policy if it doesn't exist.**
-Resource types registered by external apps (e.g. Dockstore) may have only an `owner` policy with no members. You need to create an `admin` policy. This requires being a **SAM super admin**.
+Every `resource_type_admin` resource starts with only an `owner` policy that has no members; only the policies configured in `sam.conf` add members, and those are reset at every boot. For a type with no suitable policy, such as one registered by Dockstore, create an `admin` policy. This requires being a **SAM super admin**, and every member email must be in an allowed admin domain (`firecloud.org` in prod). See [[resource-type-admin]].
 
 ```
 PUT /api/admin/v1/resourceTypes/{resource-type}/policies/admin
@@ -140,7 +140,5 @@ Increase the version, then trigger a sync, from the bottom of the hierarchy up.
 
 1. Find the rows: policy groups are named `managed-group_<group>_<policy>` and their `email` is the policy's Google group email. The aggregate row is named `<group>`.
 2. For any policy group missing or wrong in Google, run `UPDATE SAM_GROUP SET version = version + 1 WHERE email = '<policy email>'`. Then call `POST /api/google/v1/resource/managed-group/<group>/<policy>/sync`. Any active Sam user may call it; it returns the sync report.
-3. For the aggregate group, run `UPDATE SAM_GROUP SET version = version + 1 WHERE name = '<group>'`. Then publish the group name as a JSON string, `"<group>"`, to the group-sync topic (`GOOGLE_PUB_SUB_TOPIC`, `sam-group-sync` in live environments). The `POST .../sync` endpoint accepts only policies. A policy can also be published, as `{"resource":{"resourceTypeName":"managed-group","resourceId":"<group>"},"accessPolicyName":"member"}`.
+3. For the aggregate group, run `UPDATE SAM_GROUP SET version = version + 1 WHERE name = '<group>'`. Then publish the group name as a JSON string, `"<group>"`, to the group-sync topic (`GOOGLE_PUB_SUB_TOPIC`). The `POST .../sync` endpoint accepts only policies. A policy can also be published, as `{"resource":{"resourceTypeName":"managed-group","resourceId":"<group>"},"accessPolicyName":"member"}`.
 4. Check the result in Sam's logs (`synchronized google group`, or `... with failures` with a `syncDetail` field) and in admin.google.com. If an add failed, repeat the version increase and the sync.
-
-Used in production on 2026-10-30 to recreate two auth-domain groups' missing aggregate Google groups. Steps 3 and 4 alone were enough, because their policy groups were intact.
